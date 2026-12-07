@@ -273,4 +273,64 @@ class StudyGroup(Prototype):
             f"Викладач: {teacher_str} | Студенти: {students_str}"
         )
         
-        
+if __name__ == "__main__":
+    print("=== 1. Студенти та порівняння за середнім балом ===")
+    s1 = Student("Олена", "Ткаченко", 19, "olena@example.com", "92.5", "PY-101", ["Python"])
+    s2 = Student("Максим", "Бондар", 21, "max@example.com", "78", "PY-101", ["Python"])
+    s3 = Student("Ірина", "Козак", 20, "iryna@example.com", "92.5", "PY-101", ["Python"])
+
+    print(s1)
+    print(s2)
+    print("s2 < s1:", s2 < s1)
+    print("s2 <= s1:", s2 <= s1)
+    print("s1 == s3:", s1 == s3)
+
+    print("\n=== 2. Викладачі, відмінювання років та порівняння за досвідом ===")
+    t1 = Teacher("Ігор", "Мельник", 34, "igor@example.com", "650,50", 1, "Python")
+    t2 = Teacher("Наталія", "Савченко", 29, "nataliia@example.com", 500, 3)
+    t3 = Teacher("Олег", "Сидоренко", 42, "oleh@example.com", 800, 6, "Data Science")
+
+    print(t1)
+    print(t2)
+    print(t3)
+    print("t1 < t2:", t1 < t2)
+    print("t2 <= t3:", t2 <= t3)
+    print("t1 == t3:", t1 == t3)
+
+    print("\n=== 3. Адміністратор ===")
+    admin = Administrator("Анна", "Ковальчук", 28, "anna@example.com", "Керівник відділу", "full_access")
+    print(admin)
+
+    print("\n=== 4. Prototype: незалежність копій ===")
+    course_proto = CourseTemplate("Python Base", 40, ["Змінні", "Цикли"])
+    course_copy = course_proto.clone()
+    course_copy.topics.append("Функції")
+
+    plan_proto = StudyPlan("Backend Developer", [course_proto])
+    plan_copy = plan_proto.clone()
+    plan_copy.courses.append(CourseTemplate("Git & Docker", 16, ["Git", "Compose"]))
+
+    group_proto = StudyGroup("PY-101", study_plan=plan_proto, students=[s1], teacher=t1)
+    group_copy = group_proto.clone()
+    group_copy.group_name = "PY-102"
+    group_copy.students.append(s2)
+
+    print("Оригінал курсу:", course_proto)
+    print("Клон курсу:    ", course_copy)
+    print("Оригінал плану:", plan_proto)
+    print("Клон плану:    ", plan_copy)
+    print("Оригінал групи:", group_proto)
+    print("Клон групи:    ", group_copy)
+
+    print("\n=== 5. Перевірка помилок валідації ===")
+    for label, fn in [
+        ("Вік менше 14", lambda: Person("Тест", "Тест", 12, "a@b.ua")),
+        ("Вік як bool", lambda: Person("Тест", "Тест", True, "a@b.ua")),
+        ("Некоректний email", lambda: Person("Тест", "Тест", 20, "не_пошта")),
+        ("Бал > 100", lambda: Student("Тест", "Тест", 20, "a@b.ua", 105, "G1")),
+        ("Ставка <= 0", lambda: Teacher("Тест", "Тест", 25, "a@b.ua", 0, 2)),
+    ]:
+        try:
+            fn()
+        except ValueError as err:
+            print(f"{label} -> спіймано ValueError: {err}")
