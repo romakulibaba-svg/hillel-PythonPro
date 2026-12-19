@@ -68,3 +68,21 @@ def format_factorial_preview(value):
     return f"{text[:30]}...{tail} (цифр: {len(text)})"
 
 
+if __name__ == "__main__":
+    sys.set_int_max_str_digits(0)
+
+    n = 50_000
+    parts = multiprocessing.cpu_count() or 4
+
+    t0 = time.perf_counter()
+    seq_result = run_sequential(n)
+    seq_time = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    mp_result = run_multiprocessing(n, parts)
+    mp_time = time.perf_counter() - t0
+
+    print(f"n = {n}, процесів = {parts}")
+    print(f"Послідовно:       {seq_time:.4f} с | {format_factorial_preview(seq_result)}")
+    print(f"Мультипроцесинг:  {mp_time:.4f} с | {format_factorial_preview(mp_result)}")
+    print(f"Результати збігаються: {seq_result == mp_result}")
